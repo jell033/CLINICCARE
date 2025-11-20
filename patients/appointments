@@ -1,0 +1,72 @@
+const express = require("express");
+const app = express();
+const PORT = 5000;
+
+// Middleware to handle form data
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
+// In-memory appointments (for demo)
+let appointments = [
+  { id: 1, patient: "Lawrence Caguicla", date: "2025-10-05" }
+];
+
+// ✅ Root route
+app.get("/", (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8" />
+      <title>ClinicCare - Appointments</title>
+      <style>
+        body { font-family: Arial, sans-serif; background: #f9fafb; text-align: center; padding: 40px; }
+        h1 { color: #2563eb; }
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; }
+        .btn-add { background: #2563eb; color: white; }
+        .btn-add:hover { background: #1d4ed8; }
+        form { margin-top: 20px; }
+        input { padding: 8px; margin: 5px; border-radius: 6px; border: 1px solid #ccc; }
+        ul { text-align: left; max-width: 400px; margin: 20px auto; }
+        li { background: #fff; padding: 10px; margin: 5px 0; border-radius: 6px; }
+      </style>
+    </head>
+    <body>
+      <h1>📅 ClinicCare Appointments</h1>
+
+      <button class="btn btn-add" onclick="document.getElementById('form').style.display='block'">
+        ➕ Add Appointment
+      </button>
+
+      <form id="form" method="POST" action="/api/appointments" style="display:none;">
+        <input type="text" name="patient" placeholder="Patient Name" required />
+        <input type="date" name="date" required />
+        <button type="submit" class="btn btn-add">Save</button>
+      </form>
+
+      <h2>Existing Appointments</h2>
+      <ul>
+        ${appointments.map(a => `<li><strong>${a.patient}</strong> - ${a.date}</li>`).join("")}
+      </ul>
+    </body>
+    </html>
+  `);
+});
+
+// ✅ API: Get all appointments
+app.get("/api/appointments", (req, res) => {
+  res.json(appointments);
+});
+
+// ✅ API: Add new appointment (form POST)
+app.post("/api/appointments", (req, res) => {
+  const { patient, date } = req.body;
+  const newAppointment = { id: appointments.length + 1, patient, date };
+  appointments.push(newAppointment);
+  res.redirect("/"); // Go back to homepage
+});
+
+// ✅ Start server
+app.listen(PORT, () => {
+  console.log(`🚀 Server running at http://localhost:${PORT}`);
+});
